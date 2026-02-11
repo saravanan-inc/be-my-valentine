@@ -1,63 +1,102 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const [noPosition, setNoPosition] = useState({ x: 0, y: 0 });
+  const [noAttempts, setNoAttempts] = useState(0);
+
+  useEffect(() => {
+    if (noAttempts < 4) return;
+    const timer = setTimeout(() => {
+      setNoAttempts(0);
+      setNoPosition({ x: 0, y: 0 });
+    }, 10000);
+    return () => clearTimeout(timer);
+  }, [noAttempts]);
+
+  const handleNoInteraction = () => {
+    setNoAttempts((prev) => {
+      const next = prev + 1;
+
+      if (next >= 4) {
+        return next;
+      }
+
+      // Move within a bounded area so the button stays visible (same on mobile & desktop)
+      const minRadius = 100;
+      const maxRadius = 140;
+      const angle = Math.random() * Math.PI * 2;
+      const radius = minRadius + Math.random() * (maxRadius - minRadius);
+
+      let x = Math.cos(angle) * radius;
+      let y = Math.sin(angle) * radius;
+
+      // Clamp to keep button inside the button area (works for mobile and desktop)
+      const maxX = 120;
+      const maxY = 60;
+      x = Math.max(-maxX, Math.min(maxX, x));
+      y = Math.max(-maxY, Math.min(maxY, y));
+
+      setNoPosition({ x, y });
+
+      return next;
+    });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+    <div className="flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-pink-100 via-rose-50 to-red-100 px-4 text-rose-900">
+      <main className="relative w-full max-w-xl rounded-3xl border border-white/60 bg-white/80 px-8 py-12 text-center shadow-2xl shadow-rose-200/80 backdrop-blur-xl">
+        <div className="pointer-events-none absolute -left-20 -top-24 h-40 w-40 rounded-full bg-pink-300/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -right-24 h-48 w-48 rounded-full bg-rose-400/40 blur-3xl" />
+
+        <div className="relative flex flex-col items-center gap-8">
+          {noAttempts < 4 ? (
+            <>
+              <span className="inline-flex items-center rounded-full border border-rose-100 bg-rose-50 px-4 py-1 text-xs font-medium uppercase tracking-[0.25em] text-rose-500">
+                For someone special
+              </span>
+
+              <h1 className="text-balance text-4xl font-semibold leading-tight text-rose-900 sm:text-5xl">
+                Will you be my valentine? 💖
+              </h1>
+
+              <p className="max-w-md text-sm text-rose-500 sm:text-base">
+                Take a breath, feel the butterflies, and choose with your heart.
+              </p>
+
+              <div className="mt-4 flex w-full flex-col items-center justify-center gap-4 sm:flex-row">
+                <button
+                  type="button"
+                  className="inline-flex w-full items-center justify-center rounded-full bg-linear-to-r from-rose-500 to-pink-500 px-10 py-3.5 text-sm font-semibold text-white shadow-lg shadow-rose-300/70 transition-all hover:-translate-y-0.5 hover:shadow-rose-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-rose-50 sm:w-auto"
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  onMouseEnter={handleNoInteraction}
+                  onClick={handleNoInteraction}
+                  style={{
+                    transform: `translate(${noPosition.x}px, ${noPosition.y}px)`,
+                  }}
+                  className="inline-flex w-full shrink-0 items-center justify-center rounded-full border border-rose-200 bg-white/80 px-10 py-3.5 text-sm font-semibold text-rose-500 shadow-sm transition-transform duration-150 ease-out hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-200 focus-visible:ring-offset-2 focus-visible:ring-offset-rose-50 sm:w-auto"
+                >
+                  No
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-6">
+              <h1 className="text-balance text-4xl font-semibold leading-tight text-rose-900 sm:text-5xl">
+                Hey, cut it out! Please <span className="ml-1">😤</span>
+              </h1>
+              <img
+                src="./Cute Cat GIF.gif"
+                alt="Cute, slightly annoyed cat illustration"
+                className="h-96 w-96 rounded-2xl object-cover shadow-md shadow-rose-200"
+              />
+            </div>
+          )}
         </div>
       </main>
     </div>
